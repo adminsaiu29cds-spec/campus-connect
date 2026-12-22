@@ -1,0 +1,14 @@
+**/node_modules
+**/.next
+**/.next-test
+.git
+.env
+.env.*
+!.env.example
+storage
+backups
+tests
+docs
+mobile
+prisma.offline.config.ts
+backend/src/database/generated

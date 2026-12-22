@@ -1,0 +1,37 @@
+{
+  "name": "campus-connect",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ],
+  "scripts": {
+    "setup": "npm run db:generate && npm run db:migrate && npm run db:seed && npm run admin",
+    "dev": "concurrently -k -n api,web -c magenta,cyan \"npm run dev -w backend\" \"npm run dev -w frontend\"",
+    "build": "npm run db:generate && npm run build -w frontend",
+    "start": "concurrently -k -n api,web \"npm run start -w backend\" \"npm run start -w frontend\"",
+    "db:generate": "prisma generate",
+    "db:migrate": "node --env-file-if-exists=.env --import tsx database/migrate.ts",
+    "db:seed": "node --env-file-if-exists=.env --import tsx database/seed/seed.ts",
+    "admin": "node --env-file-if-exists=.env --import tsx database/seed/create-admin.ts",
+    "test": "vitest run --config tests/vitest.config.ts",
+    "typecheck": "tsc -p backend/tsconfig.json && tsc -p frontend/tsconfig.json",
+    "test:browser": "playwright test --config tests/browser/playwright.config.ts",
+    "test:load": "tsx tests/performance/load.ts",
+    "backup": "node --env-file-if-exists=.env --import tsx database/backup.ts",
+    "restore": "node --env-file-if-exists=.env --import tsx database/restore.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "concurrently": "^10.1.0"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "deepmerge-ts": "^8.0.0"
+  }
+}

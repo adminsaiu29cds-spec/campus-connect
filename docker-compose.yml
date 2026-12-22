@@ -1,0 +1,48 @@
+# docker compose up -d --build                      on one computer, at http://localhost:3000
+# docker compose --profile https up -d --build      on a public server, at https://<DOMAIN>
+# Settings come from .env. See docs/deployment.md.
+name: campus-connect
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: campus
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: campus_connect
+    volumes: [database:/var/lib/postgresql/data]
+    # Reachable from this machine only, for pgAdmin or DBeaver.
+    ports: ["127.0.0.1:5433:5432"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U campus -d campus_connect"], interval: 5s, timeout: 5s, retries: 20 }
+  api:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://campus:${DB_PASSWORD}@db:5432/campus_connect
+      PORT: 4000
+      PYTHON_BIN: python3
+      PG_BIN: ""
+      STORAGE_DIR: /data/storage
+      BACKUP_DIR: /data/backups
+      TRUST_PROXY: 2
+    volumes: [files:/data/storage, ./backups:/data/backups]
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    restart: unless-stopped
+    depends_on: { api: { condition: service_healthy } }
+    ports: ["127.0.0.1:3000:3000"]
+  https:
+    image: caddy:2
+    profiles: [https]
+    restart: unless-stopped
+    depends_on: [web]
+    # Gets and renews the certificate by itself. DOMAIN must already point to this server.
+    command: caddy reverse-proxy --from ${DOMAIN:-localhost} --to web:3000
+    ports: ["80:80", "443:443"]
+    volumes: [certificates:/data]
+volumes:
+  database:
+  files:
+  certificates:

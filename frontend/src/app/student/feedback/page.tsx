@@ -1,0 +1,3 @@
+import { GiveFeedback } from "@/components/features/teacher-feedback";
+export const metadata = { title: "Teacher feedback" };
+export default function Page() { return <GiveFeedback />; }

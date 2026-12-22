@@ -1,0 +1,19 @@
+node_modules/
+.next/
+.next-test/
+dist/
+.env
+.env.*
+!.env.example
+storage/
+.env.test
+backups/
+backend/src/database/generated/
+*.log
+.DS_Store
+next-env.d.ts
+*.tsbuildinfo
+__pycache__/
+
+# Local tooling for the build sandbox only
+prisma.offline.config.ts
